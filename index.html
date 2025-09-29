@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIALO QUIZ</title>
+    <!-- Keep your existing style here (unchanged) -->
+    <style>
+        /* (Same CSS as your original – not repeated here to keep it compact) */
+        /* You can keep all your previous CSS styles unchanged */
+        /* ... [PASTE YOUR ORIGINAL CSS HERE] ... */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🧠 RIALO QUIZ</div>
+            <div class="subtitle">Test Your Web3 Knowledge</div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="quiz-section active start-screen">
+            <h2>Welcome to the Rialo Quiz!</h2>
+            <p>Test your knowledge on Rialo’s mission, technology, and the agent economy. Let’s see how well you understand the future of Web3!</p>
+            <div class="buttons">
+                <button class="btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="quiz-section">
+            <div class="question-counter">
+                <span id="current-question">1</span> of <span id="total-questions">5</span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="question">
+                <h3 id="question-text"></h3>
+                <div class="options" id="options-container"></div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="buttons">
+                <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="quiz-section results-screen">
+            <h2>Quiz Complete!</h2>
+            <div class="score-circle" id="score-circle">
+                <div id="score-percentage">0%</div>
+                <div class="score-text">Score</div>
+            </div>
+            <div class="results-message" id="results-message"></div>
+            <div class="results-breakdown">
+                <div class="breakdown-item">
+                    <span>Correct Answers:</span>
+                    <strong id="correct-count">0</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span>Incorrect Answers:</span>
+                    <strong id="incorrect-count">0</strong>
+                </div>
+                <div class="breakdown-item">
+                    <span>Total Questions:</span>
+                    <strong id="total-count">0</strong>
+                </div>
+            </div>
+            <div class="buttons">
+                <button class="btn" onclick="restartQuiz()">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Updated quiz data - Rialo-specific questions
+        const quizData = [
+            {
+                question: "Which of the following is NOT a problem Rialo aims to solve in Web3 UX?",
+                options: [
+                    "High transaction fees that spike unpredictably",
+                    "Needing to frequently switch networks or bridges",
+                    "Lack of support for AI-agent integration",
+                    "Fragmented wallet experience and too many signatures"
+                ],
+                correct: 2
+            },
+            {
+                question: "How does Rialo help tokenized RWAs stay updated and reactive?",
+                options: [
+                    "By relying entirely on off-chain oracle services",
+                    "By using event-driven programs that respond to live data and trigger actions on-chain",
+                    "By manually verifying every event before updating the token",
+                    "By keeping tokens static and immutable"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is SCALE in the context of Rialo?",
+                options: [
+                    "A scaling protocol for faster blockchain transactions",
+                    "A smart contract template to enforce terms like deadlines and quality for agents",
+                    "A tool for issuing real-world credentials",
+                    "An AI model trainer for crypto projects"
+                ],
+                correct: 1
+            },
+            {
+                question: "What happens if an agent fails to meet a deadline in a SCALE contract?",
+                options: [
+                    "The funds remain locked forever",
+                    "The principal is automatically refunded from escrow",
+                    "A third-party arbitrator is called in",
+                    "The agent is banned from further tasks"
+                ],
+                correct: 1
+            },
+            {
+                question: "How does Rialo support identity and privacy in real-world applications?",
+                options: [
+                    "Only public wallets are allowed",
+                    "Through social logins like email, SMS, and social accounts",
+                    "By banning all off-chain identity integrations",
+                    "Users must create a new wallet for every dApp"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = -1;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            document.getElementById('total-questions').textContent = quizData.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            const question = quizData[currentQuestion];
+            document.getElementById('current-question').textContent = currentQuestion + 1;
+            document.getElementById('question-text').textContent = question.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            const progress = ((currentQuestion) / quizData.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            selectedOption = -1;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        function selectOption(index) {
+            if (selectedOption !== -1) return;
+
+            selectedOption = index;
+            const options = document.querySelectorAll('.option');
+            const question = quizData[currentQuestion];
+
+            options.forEach((option, i) => {
+                if (i === question.correct) {
+                    option.classList.add('correct');
+                } else if (i === selectedOption && i !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+
+            const feedback = document.getElementById('feedback');
+            if (selectedOption === question.correct) {
+                score++;
+                feedback.textContent = '🎉 Correct! Well done!';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = `❌ Incorrect. The correct answer is: ${question.options[question.correct]}`;
+                feedback.className = 'feedback incorrect';
+            }
+
+            feedback.style.display = 'block';
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            setTimeout(loadQuestion, 300);
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('results-screen').classList.add('active');
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            const scoreCircle = document.getElementById('score-circle');
+
+            document.getElementById('score-percentage').textContent = percentage + '%';
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('incorrect-count').textContent = quizData.length - score;
+            document.getElementById('total-count').textContent = quizData.length;
+
+            let message = '';
+            if (percentage >= 80) {
+                scoreCircle.className = 'score-circle excellent';
+                message = '🏆 Excellent! You\'re a Rialo wizard!';
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'score-circle good';
+                message = '👏 Good job! Solid Rialo knowledge!';
+            } else if (percentage >= 40) {
+                scoreCircle.className = 'score-circle average';
+                message = '👍 Not bad. Keep learning about Rialo!';
+            } else {
+                scoreCircle.className = 'score-circle poor';
+                message = '💪 Don\'t give up! Try again and explore Rialo more!';
+            }
+
+            document.getElementById('results-message').textContent = message;
+        }
+
+        function restart
